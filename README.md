@@ -119,3 +119,157 @@ Send a POST request to:
 `http://localhost:8080/reset`
 
 This restores the original data and clears the action log.
+
+## Architecture
+
+The application follows a layered architecture to keep API handling, business logic, and access-control responsibilities separate.
+
+### Request Flow
+
+```text
+Client / AI Assistant
+        |
+        v
+   REST Controller
+        |
+        v
+    Tool Service
+        |
+        v
+ Access Control
+        |
+        v
+   Data Service
+        |
+        v
+   JSON Data Files
+        |
+        v
+  JSON Response
+```
+
+### Main Responsibilities
+
+- **Controller:** Receives HTTP requests and returns structured responses.
+- **Service:** Executes the requested tool's business logic.
+- **Access Control:** Verifies whether the caller can access the requested student's information.
+- **Data Handling:** Reads and updates the provided JSON datasets.
+- **Action Logging:** Records successful operations for auditing and tracking.
+
+## Project Structure
+
+```text
+src/main/java/
+└── com/alcovia/
+    ├── controller/
+    ├── service/
+    ├── security/
+    ├── model/
+    └── exception/
+
+src/main/resources/
+└── data/
+    ├── students.json
+    ├── parents.json
+    ├── coaches.json
+    ├── roadmaps.json
+    ├── sessions.json
+    ├── progress_logs.json
+    ├── faqs.json
+    └── meta.json
+```
+
+*Note: Update this structure to match the actual package and folder names in your repository.*
+
+## Access Control
+
+The application supports three caller roles:
+
+| Role | Access |
+|---|---|
+| Teen | Own student information |
+| Parent | Information of linked children |
+| Coach | Information of assigned students |
+
+Access is checked before student-specific information is returned or an action is performed.
+
+Unauthorized requests are rejected instead of exposing restricted information.
+
+## Error Handling
+
+The API uses a consistent response structure for successful and unsuccessful requests.
+
+### Success Response
+
+```json
+{
+  "ok": true,
+  "data": {}
+}
+```
+
+### Error Response
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "forbidden",
+    "message": "Access denied."
+  }
+}
+```
+
+Supported error categories:
+
+- `forbidden`
+- `not_found`
+- `invalid_request`
+- `needs_clarification`
+
+## Design Decisions
+
+### 1. Why Java and Spring Boot?
+
+Java and Spring Boot provide a structured way to build REST APIs, organize business logic, handle requests, and maintain a modular backend.
+
+### 2. Why JSON-based storage?
+
+The assignment provides JSON datasets. Using these files avoids introducing unnecessary database infrastructure and keeps the implementation aligned with the provided data.
+
+### 3. Why centralized access control?
+
+A shared authorization component helps maintain consistent permission checks across all tools and reduces duplicated security logic.
+
+### 4. Why action logging?
+
+Action logs provide a record of operations such as session rescheduling, coach escalation, and feedback submission.
+
+### 5. Why use meta.json?
+
+The supplied metadata provides a fixed reference date and time, making time-dependent operations predictable and consistent during testing.
+
+## Assumptions and Limitations
+
+- The application uses the supplied datasets as its initial data source.
+- The implementation is designed for the assignment's local execution environment.
+- Notifications are not sent to students, parents, or coaches.
+- The reset operation restores the initial dataset and clears recorded actions.
+- JSON-based storage is suitable for this assignment but is not intended to replace a transactional database in a production multi-user environment.
+
+## Future Improvements
+
+- Replace JSON storage with PostgreSQL.
+- Introduce authentication using Spring Security and JWT.
+- Add integration tests for all tool endpoints.
+- Add structured logging and monitoring.
+- Introduce transactional data updates.
+- Add notification integration for session changes.
+
+## Author
+
+**Anubhav Sharma**
+
+SDE Intern Take-Home Assignment
+
+GitHub: https://github.com/Anubhavsharma0001
